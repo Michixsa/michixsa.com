@@ -1,0 +1,38 @@
+---
+/**
+ * What the footer says. BaseLayout wraps it in a plain footer; the top page
+ * puts it at the end of its road.
+ */
+import { site } from '../data/site';
+
+const links = [
+  { href: '/#services', label: 'できること' },
+  { href: '/works/', label: 'サンプル' },
+  { href: '/pricing/', label: '料金' },
+  { href: '/partners/', label: '同業者さまへ' },
+  { href: '/faq/', label: 'よくある質問' },
+  { href: '/pricing/#terms', label: '取引条件' },
+  { href: '/about/', label: 'チーム' },
+  { href: '/contact/', label: 'お問い合わせ' },
+  { href: '/privacy/', label: 'プライバシーポリシー' },
+];
+---
+
+<picture>
+  <source srcset="/michixsa-logo-colour-dark.svg" media="(prefers-color-scheme: dark)" />
+  <img class="site-footer__logo" src="/michixsa-logo-colour.svg" alt={site.name} width="816" height="156" loading="lazy" />
+</picture>
+<nav class="site-footer__nav" aria-label="フッターメニュー">
+  <ul role="list">
+    {
+      links.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+<p><span class="phrase">michixsa（みちくさ）</span>　<span class="phrase">全国オンライン対応</span></p>
+<p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+<p>© {new Date().getFullYear()} {site.name}</p>

@@ -1,137 +1,343 @@
 ---
-import { Image } from 'astro:assets';
+/**
+ * Top page. One road runs from the hero to the footer; see DESIGN.md for the
+ * rules behind the road, the grass and the people walking on it.
+ */
+import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SampleCard from '../components/SampleCard.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import cafeCard from '../assets/lp/cafe/banner.webp';
 import kodachiCard from '../assets/lp/kodachi/garden.webp';
 import hinataCard from '../assets/lp/hinata/about-shop.webp';
 import musubiCard from '../assets/lp/musubi/card.webp';
 import mizukaneCard from '../assets/site/mizukane-card.webp';
-import desk from '../assets/site/team-desk.webp';
-import { mailHref } from '../data/site';
-import {
-  carePlans,
-  faqs,
-  incidentNote,
-  partnerPromises,
-  plans,
-  priceGroups,
-  priceIntro,
-  steps,
-  strengths,
-} from '../data/offer';
+import a3 from '../assets/site/road/a3.png';
+import b6 from '../assets/site/road/b6.png';
+import c1 from '../assets/site/road/c1.png';
+import p3 from '../assets/site/road/p3.png';
+import p4 from '../assets/site/road/p4.png';
+import p5 from '../assets/site/road/p5.png';
+import w3 from '../assets/site/road/w3.png';
+import w4 from '../assets/site/road/w4.png';
+import k2c from '../assets/site/road/k2c.png';
+import t1 from '../assets/site/road/t1.png';
+import { faqs, plans, services, steps, strengths } from '../data/offer';
+import '../styles/top.css';
 
-const numbered = [
-  { n: '01', title: 'LP・ホームページ制作', body: 'お店や会社の、1ページから数ページのサイト。' },
-  { n: '02', title: '業務システム・管理画面', body: '紙や表計算の作業を、ブラウザで使える画面に。' },
-  { n: '03', title: '既存の改修', body: 'いま動いているサイトやシステムに、足す・直す。' },
-  { n: '04', title: 'サーバー・クラウド構築', body: 'サイトやシステムを載せる場所を、お客様の名義で。' },
-  { n: '05', title: '保守・運用・障害対応', body: '公開したあとも、止まっていないかを見守る。' },
-  { n: '06', title: '移転・リニューアル', body: '古いサーバーからの引っ越しや、作り直し。' },
-];
+// The pictures are CSS backgrounds (so they can be mirrored and placed on the
+// road), so they are converted here rather than with <Picture>. Each height is
+// twice the largest size the stylesheet draws it at.
+const sources = { a3, b6, c1, p3, p4, p5, w3, w4, k2c, t1 };
+const heights: Record<keyof typeof sources, number> = {
+  a3: 336, b6: 336, c1: 224, p3: 336, p4: 336, p5: 336, w3: 336, w4: 336, k2c: 144, t1: 240,
+};
+const pics = Object.fromEntries(
+  await Promise.all(
+    (Object.keys(sources) as (keyof typeof sources)[]).map(async (key) => {
+      const image = await getImage({ src: sources[key], format: 'avif', height: heights[key] });
+      return [key, image.src] as const;
+    }),
+  ),
+) as Record<keyof typeof sources, string>;
 
-const consultHref = mailHref(
-  'ご相談',
-  '作りたいもの：\n希望の時期：\nいまのサイトやサーバーの有無：\n',
-);
-const partnerHref = mailHref(
-  '【同業者さま】ご相談',
-  'ご依頼したい工程：\n希望の時期：\n秘密保持契約の要否：\n',
-);
+/**
+ * Looks up a service's approved price, so the page cannot drift from offer.ts.
+ *
+ * @param title - The service title as written in offer.ts.
+ * @returns The price text, e.g. "180,000円〜".
+ * @throws When offer.ts has no service with that title.
+ */
+function priceOf(title: string): string {
+  const service = services.find((item) => item.title === title);
+  if (!service) throw new Error(`offer.ts has no service called ${title}`);
+  return service.price;
+}
+
+/**
+ * Splits off the end of a sentence so it can be kept on one line, and a line
+ * never ends with one stray character.
+ *
+ * @param text - A sentence.
+ * @param keep - How many characters to keep together.
+ * @returns The sentence without its end, and the end.
+ * @example tail('お出しします。') // ['お', '出しします。']
+ */
+function tail(text: string, keep = 5): [string, string] {
+  return [text.slice(0, -keep), text.slice(-keep)];
+}
+
+const [lpNote, lpPrice] = priceOf('LP・ホームページ制作').split(' ');
+
+// The four questions that belong on the road; the rest are on /faq/.
+const topQuestions = [
+  '相談は有料ですか？',
+  'ほかの会社が作ったシステムやサイトも直せますか？',
+  '障害が起きたら、すぐ対応してもらえますか？',
+  '遠方からでも依頼できますか？',
+].map((q) => {
+  const item = faqs.find((faq) => faq.q === q);
+  if (!item) throw new Error(`offer.ts has no question ${q}`);
+  return item;
+});
 ---
 
-<BaseLayout overlayHeader>
-  <section class="hero-full" id="top" aria-labelledby="hero-title">
-    <picture class="hero-photo">
-      <source
-        media="(orientation: landscape) and (min-width: 768px), (min-width: 1024px)"
-        type="image/avif"
-        srcset="/hero/hero-pc-1280.avif 1280w, /hero/hero-pc-1672.avif 1672w"
-        sizes="100vw"
-      />
-      <source
-        media="(orientation: landscape) and (min-width: 768px), (min-width: 1024px)"
-        type="image/webp"
-        srcset="/hero/hero-pc-1280.webp 1280w, /hero/hero-pc-1672.webp 1672w"
-        sizes="100vw"
-      />
-      <source
-        type="image/avif"
-        srcset="/hero/hero-sp-640.avif 640w, /hero/hero-sp-960.avif 960w, /hero/hero-sp-1122.avif 1122w"
-        sizes="100vw"
-      />
-      <img
-        src="/hero/hero-sp-960.webp"
-        srcset="/hero/hero-sp-640.webp 640w, /hero/hero-sp-960.webp 960w, /hero/hero-sp-1122.webp 1122w"
-        sizes="100vw"
-        width="960"
-        height="1200"
-        alt=""
-        fetchpriority="high"
-        decoding="async"
-      />
-    </picture>
-    <div class="hero-copy">
-      <p class="eyebrow">
-        Web制作・システム開発・サーバー運用<span class="sep" aria-hidden="true">｜</span><span class="area">全国オンライン対応</span>
-      </p>
-      <h1 id="hero-title"><em>途中から</em>でも、<br />はじめからでも。</h1>
-      <p class="lead">
-        <span class="w">ホームページや</span><span class="w">業務の画面を</span><span class="w">いちから作ることも、</span><span class="w">いま動いている</span><span class="w">サイトやシステムの手直し、</span><span class="w">サーバーの用意や</span><span class="w">引っ越し、</span><span class="w">公開後の見守りも、</span><span class="w">少人数のチームが</span><span class="w">お引き受けします。</span>
-      </p>
-      <div class="ctas">
-        <a class="btn btn-primary" href="#contact">メールで相談する（無料）</a>
-        <a class="btn s" href="#services">できることを見る</a>
+<BaseLayout home>
+
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <defs>
+    <path id="blade-back" d="M56 222H110C124 152 158 92 212 40C146 78 98 142 56 222Z"/>
+    <path id="blade-front" d="M146 222H200C172 152 124 94 46 52C102 100 130 162 146 222Z"/>
+  </defs>
+</svg>
+
+
+<div class="frame">
+
+    <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero__text">
+      <h1 id="hero-title">途中からでも、<br>はじめからでも。</h1>
+      <p class="hero__lead">michixsa（みちくさ）は、ホームページから業務システム、サーバーまでをお受けする、<span class="phrase">少人数のチームです。</span></p>
+      <dl class="facts">
+        <div><dt>対応地域</dt><dd>全国（オンライン対応）</dd></div>
+        <div><dt>ご相談・お見積もり</dt><dd>無料</dd></div>
+        <div><dt>メールの返信</dt><dd>通常2営業日以内</dd></div>
+      </dl>
+    </div>
+    <span class="moon" aria-hidden="true"></span>
+    <div class="hero__scene" aria-hidden="true">
+      <svg class="grass grass--far" style="--x:69;--xl:81.5;--s:26;--sl:46" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--hero" style="--x:81;--xl:89.5" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far" style="--x:95.5;--xl:99;--s:22;--sl:50" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <div class="scenery scenery--k scenery--sky" style={`--scene:url(${pics.k2c})`}></div>
+      <svg class="road road--hero" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path class="road__stacked" d="M400 60H50C24 60 0 70 0 100V100.5"/>
+        <path class="road__spread" d="M400 72H68C40 72 24 76 12 84C4.5 89 0 94 0 100V100.2"/>
+      </svg>
+      <div class="walker walker--a walker--flip" style={`--x:57;--xl:75.5;--pic:url(${pics.a3})`}></div>
+      <svg class="grass grass--near" style="--x:66;--xl:84;--s:22;--sl:40" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--near" style="--x:89;--xl:95.5;--s:30;--sl:58" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--near" style="--x:76;--xl:70.5;--s:16;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    </div>
+  </section>
+
+  <section id="services" aria-labelledby="services-title">
+
+    <div class="leg leg--left">
+      <svg class="road road--run" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:7;--shift:0.013;--s:18;--sl:30" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:16;--shift:0.079;--s:14;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:27;--shift:0.214;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:39;--shift:0.275;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:50;--shift:0.226;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:63;--shift:-0.076;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:75;--shift:-0.269;--s:24;--sl:40" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:88;--shift:-0.165;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:56.5;--shift:0.112;--s:15;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:81.5;--shift:-0.266;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:33.0;--shift:0.258;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:69.0;--shift:-0.212;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:21.5;--shift:0.146;--s:17;--sl:29" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:44.5;--shift:0.267;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:93.0;--shift:-0.046;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:11.5;--shift:0.037;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <div class="leg__body">
+        <header class="section-head">
+          <h2 id="services-title">できること</h2>
+          <p>金額はすべて税込の<span class="phrase">目安です。</span></p>
+        </header>
+
+        <section class="stretch" id="from-start" aria-labelledby="from-start-title">
+          <header class="stretch__head">
+            <h3 id="from-start-title">はじめから</h3>
+            <p>新しく作る、<span class="phrase">用意する。</span></p>
+          </header>
+
+          <article class="place">
+            <svg class="grass grass--marker" style="--s:46;--sl:62" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:22;--sl:30;--dx:34;--dxl:46" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <div class="place__head">
+              <h4><span class="phrase">LP・</span><span class="phrase">ホームページ制作</span></h4>
+              <p class="place__price"><span class="place__price-note">{lpNote}</span> {lpPrice}</p>
+            </div>
+            <div class="place__body">
+              <p>1ページの LP から、数ページの会社やお店の<span class="phrase">サイトまで。</span></p>
+              <details class="more">
+                <summary>くわしく<span class="visually-hidden">：LP・ホームページ制作</span></summary>
+                <p>スマートフォンで読みやすい形を先に作り、公開の設定までお引き受けします。お知らせを自分で更新したい場合は、更新用の画面も一緒に<span class="phrase">作れます。</span></p>
+              </details>
+            </div>
+          </article>
+
+          <article class="place">
+            <svg class="grass grass--marker" style="--s:26;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:40;--sl:54;--dx:18;--dxl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:20;--sl:26;--dx:48;--dxl:66" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <div class="place__head">
+              <h4><span class="phrase">業務システム・</span><span class="phrase">管理画面の開発</span></h4>
+              <p class="place__price">{priceOf('業務システム・管理画面の開発')}</p>
+            </div>
+            <div class="place__body">
+              <p>紙や表計算、電話で回している作業を、ブラウザで使える画面に<span class="phrase">します。</span></p>
+              <details class="more">
+                <summary>くわしく<span class="visually-hidden">：業務システム・管理画面の開発</span></summary>
+                <p>予約、在庫、問い合わせの管理など、まず必要な画面から小さく<span class="phrase">始められます。</span></p>
+              </details>
+            </div>
+          </article>
+
+          <article class="place">
+            <svg class="grass grass--marker" style="--s:50;--sl:68" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:24;--sl:32;--dx:38;--dxl:52" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <div class="place__head">
+              <h4><span class="phrase">サーバー・</span><span class="phrase">クラウドの構築</span></h4>
+              <p class="place__price">{priceOf('サーバー・クラウドの構築')}</p>
+            </div>
+            <div class="place__body">
+              <p>サイトやシステムを載せる場所を<span class="phrase">用意します。</span></p>
+              <details class="more">
+                <summary>くわしく<span class="visually-hidden">：サーバー・クラウドの構築</span></summary>
+                <p>契約はお客様の名義のまま、設定の内容と手順書を<span class="phrase">お渡しします。</span></p>
+              </details>
+            </div>
+          </article>
+        </section>
       </div>
     </div>
-    <span class="cue">SCROLL</span>
-  </section>
 
-  <section class="services" id="services" aria-labelledby="h-services">
-    <div class="wrap">
-      <p class="sec-no">SERVICES</p>
-      <h2 id="h-services" class="sec-title">できること</h2>
-      <p class="sec-desc">どれか1つだけでも、組み合わせてもご相談いただけます。</p>
-      <ul class="num-list">
-        {
-          numbered.map((item) => (
-            <li>
-              <span class="n" aria-hidden="true">{item.n}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))
-        }
-      </ul>
+    <div class="bend bend--ltr" aria-hidden="true">
+      <svg class="grass grass--far" style="--x:29;--s:28;--sl:50" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far" style="--x:34;--s:50;--sl:92" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far" style="--x:68;--s:40;--sl:74" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far" style="--x:73;--s:22;--sl:40" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--wide" style="--x:20;--s:54;--sl:54" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--wide" style="--x:24.5;--s:30;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--wide" style="--x:40;--s:36;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--wide" style="--x:61;--s:44;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--wide" style="--x:80;--s:62;--sl:62" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--wide" style="--x:84.5;--s:32;--sl:32" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--more1" style="--x:50.5;--s:25;--sl:42" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--more1" style="--x:45.2;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--more1" style="--x:55.8;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--more1" style="--x:64.5;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--wide grass--more1" style="--x:76.5;--s:24;--sl:41" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--more1" style="--x:37.0;--s:28;--sl:48" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--far grass--more1" style="--x:47.9;--s:29;--sl:49" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="road road--bend" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="road__narrow" d="M0 -1V0C0 34 8 44.75 26 47L74 53C92 55.25 100 66 100 100V101"/><path class="road__wide" d="M0 -1V0C0 34 4 46.17 14 47L86 53C96 53.83 100 66 100 100V101"/></svg>
+      <div class="walker walker--b" style={`--x:50;--pic:url(${pics.b6})`}></div>
+      <svg class="grass grass--near" style="--x:31;--s:20;--sl:34" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--near" style="--x:70;--s:26;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--near grass--wide" style="--x:17;--s:30;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--near grass--wide" style="--x:63;--s:26;--sl:26" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--near grass--wide" style="--x:77;--s:40;--sl:40" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--near grass--wide grass--more1" style="--x:24.0;--s:30;--sl:51" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    </div>
+
+    <div class="leg leg--right">
+      <svg class="road road--run road--flip" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:9;--shift:0.022;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:20;--shift:0.128;--s:22;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:32;--shift:0.254;--s:14;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:45;--shift:0.264;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:57;--shift:0.1;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:69;--shift:-0.214;--s:24;--sl:40" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:82;--shift:-0.263;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer" style="--y:92;--shift:-0.064;--s:18;--sl:30" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:38.5;--shift:0.274;--s:15;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:75.5;--shift:-0.271;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:26.0;--shift:0.201;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:51.0;--shift:0.212;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:63.0;--shift:-0.073;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:14.5;--shift:0.063;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:87.0;--shift:-0.19;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <svg class="grass grass--verge grass--outer grass--more1" style="--y:5.5;--shift:0.008;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+      <div class="leg__body">
+        <section class="stretch" id="from-middle" aria-labelledby="from-middle-title">
+          <header class="stretch__head">
+            <h3 id="from-middle-title">途中から</h3>
+            <p>いまあるものを、直す、移す、<span class="phrase">見守る。</span></p>
+          </header>
+
+          <article class="place">
+            <svg class="grass grass--marker" style="--s:42;--sl:58" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:24;--sl:32;--dx:32;--dxl:44" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <div class="place__head">
+              <h4><span class="phrase">既存システム・</span><span class="phrase">サイトの改修</span></h4>
+              <p class="place__price">{priceOf('既存システム・サイトの改修')}</p>
+            </div>
+            <div class="place__body">
+              <p>いま動いているシステムやサイトに、機能を足したり、不具合を直したり<span class="phrase">します。</span></p>
+              <details class="more">
+                <summary>くわしく<span class="visually-hidden">：既存システム・サイトの改修</span></summary>
+                <p>ほかの会社が作ったものも、まず中身を確かめてから、止めずに直す手順を<span class="phrase">考えます。</span></p>
+              </details>
+            </div>
+          </article>
+
+          <article class="place">
+            <svg class="grass grass--marker" style="--s:22;--sl:30" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:50;--sl:68;--dx:14;--dxl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <div class="place__head">
+              <h4><span class="phrase">サーバー移転・</span><span class="phrase">リニューアル</span></h4>
+              <p class="place__price">{priceOf('サーバー移転・リニューアル')}</p>
+            </div>
+            <div class="place__body">
+              <p>契約の終わるサーバーからの引っ越しや、古くなったサイトの作り直しをお引き<span class="phrase">受けします。</span></p>
+              <details class="more">
+                <summary>くわしく<span class="visually-hidden">：サーバー移転・リニューアル</span></summary>
+                <p>切り替えの手順と、うまくいかなかったときの戻し方を先に決めてから<span class="phrase">進めます。</span></p>
+              </details>
+            </div>
+          </article>
+
+          <article class="place">
+            <svg class="grass grass--marker" style="--s:36;--sl:50" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:26;--sl:34;--dx:28;--dxl:40" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <svg class="grass grass--marker" style="--s:18;--sl:24;--dx:50;--dxl:70" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+            <div class="place__head">
+              <h4><span class="phrase">保守・運用・</span><span class="phrase">障害対応</span></h4>
+              <p class="place__price">{priceOf('保守・運用・障害対応')}</p>
+            </div>
+            <div class="place__body">
+              <p>公開したあとも、止まっていないか、期限が切れていないかを<span class="phrase">見守ります。</span></p>
+              <details class="more">
+                <summary>くわしく<span class="visually-hidden">：保守・運用・障害対応</span></summary>
+                <p>不具合が起きたときは、原因の切り分けから対応します。障害時の受付時間や対応範囲は、ご相談のうえ<span class="phrase">決めます。</span></p>
+              </details>
+            </div>
+          </article>
+        </section>
+      </div>
     </div>
   </section>
 
-  <section class="strengths band-dark" aria-labelledby="h-strengths">
-    <div class="wrap">
-      <p class="sec-no">02 / Why michixsa</p>
-      <h2 id="h-strengths" class="sec-title">頼む先を、<br class="sp" />分けなくていい。</h2>
-      <ol class="strength-list">
-        {
-          strengths.map((item) => (
-            <li>
-              <span class="num">{item.num}</span>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
 
-  <section class="works" id="samples" aria-labelledby="h-samples">
-    <div class="wrap">
-      <p class="sec-no">SAMPLES</p>
-      <h2 id="h-samples" class="sec-title">サンプル</h2>
-      <p class="sec-desc">
-        お店のサイトから業務の画面まで、私たちが作った架空のサンプルです。実在するお店や会社、実際のお客様の案件ではありません。
-      </p>
-      <ul class="sample-grid sample-carousel" id="sample-carousel" tabindex="0" aria-label="サンプルの一覧。横にスクロールできます">
+  <section class="leg leg--right samples" id="samples" aria-labelledby="samples-title">
+    <svg class="road road--run road--flip" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:7;--shift:0.013;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:15;--shift:0.069;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:26;--shift:0.203;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:36;--shift:0.27;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:47;--shift:0.253;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:57;--shift:0.1;--s:24;--sl:40" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:68;--shift:-0.197;--s:14;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:79;--shift:-0.274;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:90;--shift:-0.11;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:20.5;--shift:0.133;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:41.5;--shift:0.274;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:62.5;--shift:-0.057;--s:15;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:73.5;--shift:-0.262;--s:17;--sl:29" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:84.5;--shift:-0.238;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:31.0;--shift:0.246;--s:12;--sl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:52.0;--shift:0.201;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:11.0;--shift:0.034;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:94.0;--shift:-0.031;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
+      <header class="section-head">
+        <h2 id="samples-title">サンプル</h2>
+        <p>お店のサイトから業務の画面まで、私たちが作った架空のサンプルです。実在するお店や会社、実際のお客様の案件では<span class="phrase">ありません。</span></p>
+      </header>
+      <ul class="sample-grid sample-carousel" role="list" tabindex="0" aria-label="サンプルの一覧。横にスクロールできます">
         <SampleCard
           href="/lp/musubi/"
           moreHref="/works/sample-musubi/"
@@ -187,232 +393,477 @@ const partnerHref = mailHref(
           note="画像はAI生成"
         />
       </ul>
-      <div class="carousel-dots" hidden></div>
+      <p class="samples__more"><a class="text-link" href="/works/">サンプルの一覧へ</a></p>
     </div>
   </section>
 
-  <script>
-    // One dot per place the row can stop. How many cards fit on screen
-    // changes with its width, so the stops are measured rather than counted.
-    const track = document.querySelector<HTMLElement>('#sample-carousel');
-    const dots = track?.parentElement?.querySelector<HTMLElement>('.carousel-dots');
+  <div class="bend bend--rtl" aria-hidden="true">
+    <svg class="grass grass--far" style="--x:29;--s:22;--sl:38" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:35;--s:44;--sl:80" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:47;--s:60;--sl:108" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:58;--s:26;--sl:46" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:66;--s:38;--sl:66" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:72;--s:20;--sl:34" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:19;--s:52;--sl:52" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:24;--s:28;--sl:28" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:80;--s:44;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:85;--s:68;--sl:68" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:41.0;--s:26;--sl:44" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:52.5;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:62.0;--s:30;--sl:51" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide grass--more1" style="--x:76.0;--s:25;--sl:42" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:32.0;--s:23;--sl:39" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:38.0;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:44.0;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="road road--bend" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="road__narrow" d="M0 -1V0C0 34 8 44.75 26 47L74 53C92 55.25 100 66 100 100V101"/><path class="road__wide" d="M0 -1V0C0 34 4 46.17 14 47L86 53C96 53.83 100 66 100 100V101"/></svg>
+    <div class="walker walker--a walker--flip" style={`--x:48;--pic:url(${pics.w3})`}></div>
+    <svg class="grass grass--near" style="--x:31;--s:24;--sl:40" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:42;--s:18;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:62;--s:30;--sl:52" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:16;--s:30;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:53;--s:24;--sl:24" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:76;--s:36;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:83;--s:26;--sl:26" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide grass--more1" style="--x:23.5;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:69.0;--s:29;--sl:49" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:36.5;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:57.5;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+  </div>
 
-    if (track && dots) {
-      const stops = () => {
-        const max = track.scrollWidth - track.clientWidth;
-        const left = track.getBoundingClientRect().left - track.scrollLeft;
-        const found: number[] = [];
-        for (const card of track.children) {
-          // A card near the end cannot scroll to the left edge; it stops at the end.
-          const stop = Math.min(card.getBoundingClientRect().left - left, max);
-          if (found.every((other) => Math.abs(other - stop) > 2)) found.push(stop);
-        }
-        return found;
-      };
+  <div class="leg leg--left leg--detour">
+    <svg class="road road--run" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:10;--shift:0;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:27;--shift:0;--s:22;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:46;--shift:0;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:64;--shift:0;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:83;--shift:0;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:36.5;--shift:0.0;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:73.5;--shift:0.0;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:55.0;--shift:0.0;--s:12;--sl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:18.5;--shift:0.0;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:90.5;--shift:0.0;--s:12;--sl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
 
-      const render = () => {
-        const positions = stops();
-        dots.hidden = positions.length < 2;
-        if (dots.childElementCount !== positions.length) {
-          dots.replaceChildren(
-            ...positions.map((_, index) => {
-              const button = document.createElement('button');
-              button.type = 'button';
-              button.setAttribute('aria-label', `${index + 1}番目の位置へ移動`);
-              button.addEventListener('click', () =>
-                track.scrollTo({ left: stops()[index], behavior: 'smooth' }),
-              );
-              return button;
-            }),
-          );
-        }
-        // The active dot is the stop closest to where the row is now.
-        const distances = positions.map((stop) => Math.abs(stop - track.scrollLeft));
-        const active = distances.indexOf(Math.min(...distances));
-        [...dots.children].forEach((dot, index) =>
-          dot.setAttribute('aria-current', String(index === active)),
-        );
-      };
-
-      track.addEventListener('scroll', render, { passive: true });
-      window.addEventListener('resize', render);
-      render();
-    }
-  </script>
-
-  <section class="pricing band-tint" id="pricing" aria-labelledby="h-pricing">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <p class="sec-no">04 / Pricing</p>
-          <h2 id="h-pricing" class="sec-title">料金の目安</h2>
-        </div>
-        <p class="sec-desc">{priceIntro}</p>
-      </div>
-      <div class="plan-grid">
-        {
-          plans.map((plan) => (
-            <div class="plan">
-              <p class="plan-name">{plan.name}</p>
-              <p class="plan-price">
-                {'prefix' in plan ? plan.prefix : ''}
-                <b>{plan.price}</b>
-                {plan.unit}
+            <aside class="detour" aria-labelledby="detour-title">
+        <svg class="grass grass--loop" style="--x:34;--s:22;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <svg class="grass grass--loop" style="--x:41;--s:40;--sl:70" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <svg class="grass grass--loop" style="--x:83;--s:30;--sl:50" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <svg class="grass grass--loop grass--wide" style="--x:20;--s:30;--sl:44" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <svg class="grass grass--loop grass--wide" style="--x:90;--s:20;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <div aria-hidden="true" class="walker walker--c walker--loop" style={`--x:62;--pic:url(${pics.c1})`}></div>
+        <svg class="grass grass--loop grass--loop-near" style="--x:74;--s:24;--sl:40" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <svg class="grass grass--loop grass--loop-near" style="--x:50;--s:18;--sl:30" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <svg class="grass grass--loop grass--loop-near grass--wide" style="--x:27;--s:24;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+        <h2 id="detour-title">ここで少し、寄り道。<br>名前の話です。</h2>
+        <div class="detour__grid">
+          <figure class="name-figure">
+            <div class="name-figure__art">
+              <p class="name-figure__kana" aria-hidden="true">
+                <span style="--at:13.7">み</span><span style="--at:42.2">ち</span><span class="name-figure__ku" style="--at:66.3">く</span><span style="--at:86.5">さ</span>
               </p>
-              <p class="plan-term">{plan.term}</p>
-              <ul>
-                {plan.points.map((point) => (
-                  <li>{point}</li>
-                ))}
-              </ul>
+              <picture>
+                <source srcset="/michixsa-logo-colour-dark.svg" media="(prefers-color-scheme: dark)">
+                <img src="/michixsa-logo-colour.svg" alt="michixsa のロゴ" width="816" height="156" loading="lazy">
+              </picture>
             </div>
-          ))
-        }
-      </div>
-      <details class="price-more">
-        <summary>すべての料金を見る</summary>
-        <div class="price-groups">
+            <figcaption class="visually-hidden">「michixsa」は「みちくさ」と読みます。</figcaption>
+          </figure>
+          <div class="detour__text">
+            <p>「みちくさ」の「く」を、未知数の x に置き換えました。x は、まだわからないこと、これから向かう先を<span class="phrase">表します。</span></p>
+            <ul class="creed" role="list">
+              <li>道草を楽しめ</li>
+              <li>未知を征く草であれ</li>
+              <li>人生は道草である</li>
+            </ul>
+            <p>まっすぐな最短距離だけが道ではありません。寄り道や回り道、途中から始めることも、ちゃんと道の一部です。michixsa は、そうした道を一緒に歩く小さなチームでありたいと考えて<span class="phrase">います。</span></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="leg leg--left">
+    <svg class="road road--run" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:8;--shift:0.017;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:23;--shift:0.167;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:39;--shift:0.275;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:56;--shift:0.124;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:72;--shift:-0.251;--s:20;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:88;--shift:-0.165;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:14;--shift:0.059;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:33;--shift:0.259;--s:20;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:50;--shift:0.226;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:67;--shift:-0.178;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:83;--shift:-0.254;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:47.5;--shift:0.25;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:31.0;--shift:0.246;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:64.0;--shift:-0.105;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:80.0;--shift:-0.272;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:15.5;--shift:0.074;--s:17;--sl:29" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:93.0;--shift:-0.046;--s:13;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:23.5;--shift:0.174;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:41.5;--shift:0.274;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:58.5;--shift:0.057;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:75.0;--shift:-0.269;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:90.5;--shift:-0.097;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
+      <section class="values" aria-labelledby="values-title">
+        <header class="section-head">
+          <h2 id="values-title"><span class="phrase">大事に</span><span class="phrase">していること</span></h2>
+        </header>
+        <div class="values__list">
           {
-            priceGroups.map((group) => (
-              <table class="price-table">
-                <caption>{group.caption}</caption>
-                <tbody>
-                  {group.rows.map((row) => (
-                    <tr>
-                      <th scope="row">{row.name}</th>
-                      <td>{row.price}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ))
+            strengths.map((item) => {
+              const [head, end] = tail(item.body);
+              return (
+                <div class="value">
+                  <h3>
+                    {item.title.split('、').map((part, i, parts) => (
+                      <span class="phrase">{i < parts.length - 1 ? `${part}、` : part}</span>
+                    ))}
+                  </h3>
+                  <p>
+                    {head}
+                    <span class="phrase">{end}</span>
+                  </p>
+                </div>
+              );
+            })
           }
         </div>
-      </details>
-      <p class="works-more"><a class="text-link" href="/pricing/">料金と取引条件のページへ</a></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="bend bend--ltr" aria-hidden="true">
+    <svg class="grass grass--far" style="--x:28;--s:32;--sl:58" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:37;--s:20;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:45;--s:48;--sl:88" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:56;--s:24;--sl:42" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:64;--s:40;--sl:70" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:71;--s:20;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:18;--s:40;--sl:40" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:23;--s:64;--sl:64" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:80;--s:52;--sl:52" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:84.5;--s:28;--sl:28" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:50.5;--s:28;--sl:48" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:32.5;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide grass--more1" style="--x:75.5;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:41.0;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:60.0;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:67.5;--s:26;--sl:44" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:47.8;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="road road--bend" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="road__narrow" d="M0 -1V0C0 34 8 44.75 26 47L74 53C92 55.25 100 66 100 100V101"/><path class="road__wide" d="M0 -1V0C0 34 4 46.17 14 47L86 53C96 53.83 100 66 100 100V101"/></svg>
+    <div class="walker walker--a" style={`--x:59;--pic:url(${pics.w4})`}></div>
+    <svg class="grass grass--near" style="--x:33;--s:20;--sl:34" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:51;--s:28;--sl:48" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:68;--s:22;--sl:38" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:15;--s:28;--sl:28" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:41;--s:26;--sl:26" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:77;--s:34;--sl:34" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide grass--more1" style="--x:24.0;--s:23;--sl:39" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:46.0;--s:28;--sl:48" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide grass--more1" style="--x:19.5;--s:29;--sl:49" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:28.5;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+  </div>
+
+  <section class="leg leg--right" id="pricing" aria-labelledby="pricing-title">
+    <svg class="road road--run road--flip" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:7;--shift:0.013;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:15;--shift:0.069;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:26;--shift:0.203;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:36;--shift:0.27;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:47;--shift:0.253;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:57;--shift:0.1;--s:24;--sl:40" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:68;--shift:-0.197;--s:14;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:79;--shift:-0.274;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:90;--shift:-0.11;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:20.5;--shift:0.133;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:41.5;--shift:0.274;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:62.5;--shift:-0.057;--s:15;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:73.5;--shift:-0.262;--s:17;--sl:29" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:84.5;--shift:-0.238;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:31.0;--shift:0.246;--s:12;--sl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:52.0;--shift:0.201;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:11.0;--shift:0.034;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:94.0;--shift:-0.031;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
+      <header class="section-head">
+        <h2 id="pricing-title">料金の目安</h2>
+        <p>金額はすべて税込の目安です。「〜」はその金額から、という意味です。内容を伺ったうえで、無料でお見積もり<span class="phrase">します。</span></p>
+      </header>
+            <table class="price-table" role="table">
+        <caption class="visually-hidden">料金の目安（税込）</caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">プラン</th>
+            <th scope="col" role="columnheader">金額</th>
+            <th scope="col" role="columnheader">条件</th>
+            <th scope="col" role="columnheader">含まれるもの</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            plans.map((plan) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">{plan.name}</th>
+                <td role="cell" class="price-table__price">
+                  {'prefix' in plan ? plan.prefix : ''}{plan.price}{plan.unit}
+                </td>
+                <td role="cell" class="price-table__cond">{plan.term}</td>
+                <td role="cell" class="price-table__incl" data-label="含まれるもの">
+                  <ul role="list">
+                    {plan.points.map((point) => (
+                      <li>
+                        <span class="phrase">{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <section class="care band-dark" aria-labelledby="h-care">
-    <div class="wrap care-in">
-      <div class="care-copy">
-        <p class="sec-no">05 / After launch</p>
-        <h2 id="h-care" class="sec-title">動き出してからも、<br />同じ窓口で。</h2>
-        <p>
-          サイトもシステムも、公開してからが長い付き合いです。止まっていないか、期限が切れていないかを見守り、ちょっとした更新や不具合の対応を、作ったチームがそのまま続けます。
-        </p>
-        <p class="care-note">{incidentNote}</p>
-      </div>
-      <div class="care-plans">
-        {
-          carePlans.map((plan) => (
-            <div class="care-plan">
-              <h3>
-                {plan.name}
-                <span>{plan.price}</span>
-              </h3>
-              <p>{plan.body}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+  <div class="bend bend--rtl" aria-hidden="true">
+    <svg class="grass grass--far" style="--x:29;--s:24;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:35;--s:42;--sl:78" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:40;--s:18;--sl:32" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:62;--s:32;--sl:58" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:68;--s:54;--sl:98" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:73;--s:20;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:19;--s:48;--sl:48" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:24;--s:26;--sl:26" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:81;--s:40;--sl:40" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:51.0;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:45.5;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:56.5;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide grass--more1" style="--x:77.0;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:32.0;--s:28;--sl:48" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:65.0;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="road road--bend" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="road__narrow" d="M0 -1V0C0 34 8 44.75 26 47L74 53C92 55.25 100 66 100 100V101"/><path class="road__wide" d="M0 -1V0C0 34 4 46.17 14 47L86 53C96 53.83 100 66 100 100V101"/></svg>
+    <div class="walker walker--b walker--flip" style={`--x:50;--pic:url(${pics.p4})`}></div>
+    <svg class="grass grass--near" style="--x:31;--s:22;--sl:38" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:64;--s:26;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:71;--s:18;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:22;--s:30;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:43;--s:22;--sl:22" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:78;--s:42;--sl:42" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:37.0;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:58.8;--s:25;--sl:42" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide grass--more1" style="--x:26.5;--s:26;--sl:44" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+  </div>
 
-  <section class="flow" id="flow" aria-labelledby="h-flow">
-    <div class="wrap">
-      <p class="sec-no">FLOW</p>
-      <h2 id="h-flow" class="sec-title">進め方</h2>
-      <ol class="chevron-list">
+  <section class="leg leg--left leg--calm" id="process" aria-labelledby="process-title">
+    <svg class="road road--run" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:6;--shift:0.009;--s:18;--sl:30" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:18;--shift:0.102;--s:14;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:31;--shift:0.247;--s:22;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:44;--shift:0.268;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:57;--shift:0.1;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:70;--shift:-0.228;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:83;--shift:-0.254;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:94;--shift:-0.032;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:24.5;--shift:0.186;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:37.5;--shift:0.273;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:50.5;--shift:0.218;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:63.5;--shift:-0.089;--s:13;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:76.5;--shift:-0.274;--s:13;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:12.0;--shift:0.043;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:88.5;--shift:-0.15;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:21.2;--shift:0.142;--s:19;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
+      <header class="section-head">
+        <h2 id="process-title">進め方</h2>
+      </header>
+            <ol class="steps" role="list">
         {
-          steps.map((step, index) => (
-            <li>
-              <span class="st">STEP {index + 1}</span>
-              <b>{index === 0 ? 'ご相談' : step.title}</b>
-            </li>
-          ))
+          steps.map((step) => {
+            const [head, end] = tail(step.body);
+            return (
+              <li>
+                <h3>{step.title}</h3>
+                <p>
+                  {head}
+                  <span class="phrase">{end}</span>
+                </p>
+              </li>
+            );
+          })
         }
       </ol>
     </div>
   </section>
 
-  <section class="partners band-tint" id="partners" aria-labelledby="h-partners">
-    <div class="wrap partner-in">
-      <div class="partner-copy">
-        <p class="sec-no">07 / For partners</p>
-        <h2 id="h-partners" class="sec-title">手が足りない工程だけでも、<br />お受けします。</h2>
-        <p>
-          制作会社・開発会社さまからのご依頼もお受けしています。システムの開発や改修、サーバーの構築と移転、公開後の保守など、必要な工程だけをお引き受けできます。
-        </p>
-        <p class="partner-cta"><a class="text-link" href="/partners/">同業者さま向けのご案内</a></p>
-      </div>
-      <ol class="partner-list">
+  <div class="bend bend--ltr" aria-hidden="true">
+    <svg class="grass grass--far" style="--x:28;--s:20;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:34;--s:38;--sl:70" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:42;--s:24;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:52;--s:56;--sl:102" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:61;--s:22;--sl:38" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:67;--s:30;--sl:54" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:72;--s:42;--sl:76" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:17;--s:44;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:22;--s:28;--sl:28" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:82;--s:58;--sl:58" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:47.0;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide grass--more1" style="--x:77.0;--s:23;--sl:39" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:56.5;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:38.0;--s:26;--sl:44" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide grass--more1" style="--x:25.0;--s:30;--sl:51" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:31.0;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:64.0;--s:25;--sl:42" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="road road--bend" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="road__narrow" d="M0 -1V0C0 34 8 44.75 26 47L74 53C92 55.25 100 66 100 100V101"/><path class="road__wide" d="M0 -1V0C0 34 4 46.17 14 47L86 53C96 53.83 100 66 100 100V101"/></svg>
+    <div class="walker walker--b" style={`--x:64;--pic:url(${pics.p3})`}></div>
+    <svg class="grass grass--near" style="--x:30;--s:26;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:47;--s:18;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:58;--s:24;--sl:42" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:70;--s:20;--sl:34" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:19;--s:36;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:79;--s:28;--sl:28" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:38.5;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide grass--more1" style="--x:24.5;--s:26;--sl:44" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide grass--more1" style="--x:74.5;--s:23;--sl:39" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+  </div>
+
+  <section class="leg leg--right" id="faq" aria-labelledby="faq-title">
+    <svg class="road road--run road--flip" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:9;--shift:0.022;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:20;--shift:0.128;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:32;--shift:0.254;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:45;--shift:0.264;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:57;--shift:0.1;--s:20;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:70;--shift:-0.228;--s:14;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:82;--shift:-0.263;--s:22;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:92;--shift:-0.064;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:38.5;--shift:0.274;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:63.5;--shift:-0.089;--s:13;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:26.0;--shift:0.201;--s:12;--sl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:51.0;--shift:0.212;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:76.0;--shift:-0.272;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:14.5;--shift:0.063;--s:12;--sl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:87.0;--shift:-0.19;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:5.5;--shift:0.008;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
+      <header class="section-head">
+        <h2 id="faq-title">よくある質問</h2>
+      </header>
+      <div class="faq">
         {
-          partnerPromises.map((item) => (
-            <li>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </li>
-          ))
+          topQuestions.map((item) => {
+            const [head, end] = tail(item.a);
+            return (
+              <details class="faq__item">
+                <summary>
+                  <h3>{item.q}</h3>
+                </summary>
+                <p>
+                  {head}
+                  <span class="phrase">{end}</span>
+                </p>
+              </details>
+            );
+          })
         }
-      </ol>
-    </div>
-  </section>
-
-  <section class="team" id="team" aria-labelledby="h-team">
-    <div class="wrap team-in">
-      <figure class="team-photo">
-        <Image
-          src={desk}
-          alt="作業机とノートPC（AIで生成した画像です）"
-          widths={[480, 800, 1200]}
-          sizes="(min-width: 960px) 46vw, 100vw"
-          format="avif"
-          quality={60}
-          loading="lazy"
-        />
-      </figure>
-      <div>
-        <p class="sec-no">08 / Team</p>
-        <h2 id="h-team" class="sec-title">画面も、しくみも、サーバーも。<br />少人数のチームで受けます。</h2>
-        <p>
-          michixsa は、サイトやシステムを作る担当と、サーバー・運用の担当がいる少人数のチームです。打ち合わせはすべてオンラインで、全国からご依頼いただけます。窓口はひとつ、話はそのまま作る人に届きます。
-        </p>
-        <p><a class="text-link" href="/about/">チームについて</a></p>
       </div>
     </div>
   </section>
 
-  <section class="faq band-tint" id="faq" aria-labelledby="h-faq">
-    <div class="wrap wrap-narrow">
-      <p class="sec-no">09 / FAQ</p>
-      <h2 id="h-faq" class="sec-title">よくある質問</h2>
-      {
-        faqs.map((item, index) => (
-          <details open={index === 0}>
-            <summary>{item.q}</summary>
-            <p>{item.a}</p>
-          </details>
-        ))
-      }
-      <p class="works-more"><a class="text-link" href="/faq/">質問の一覧へ</a></p>
+  <div class="bend bend--rtl" aria-hidden="true">
+    <svg class="grass grass--far" style="--x:29;--s:38;--sl:70" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:34;--s:22;--sl:38" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:67;--s:30;--sl:54" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far" style="--x:72;--s:60;--sl:112" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:18;--s:36;--sl:36" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:23;--s:56;--sl:56" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:40;--s:30;--sl:30" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:61;--s:40;--sl:40" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide" style="--x:81;--s:46;--sl:46" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:50.5;--s:30;--sl:51" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:45.2;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:55.8;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide grass--more1" style="--x:76.5;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--wide grass--more1" style="--x:26.0;--s:24;--sl:41" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--far grass--more1" style="--x:37.0;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="road road--bend" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="road__narrow" d="M0 -1V0C0 34 8 44.75 26 47L74 53C92 55.25 100 66 100 100V101"/><path class="road__wide" d="M0 -1V0C0 34 4 46.17 14 47L86 53C96 53.83 100 66 100 100V101"/></svg>
+    <div class="walker walker--b walker--flip" style={`--x:50;--pic:url(${pics.p5})`}></div>
+    <svg class="grass grass--near" style="--x:31;--s:22;--sl:38" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near" style="--x:69;--s:26;--sl:44" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:16;--s:26;--sl:26" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:63;--s:22;--sl:22" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide" style="--x:79;--s:34;--sl:34" viewBox="46 40 166 182"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--more1" style="--x:39.0;--s:25;--sl:42" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--near grass--wide grass--more1" style="--x:23.5;--s:25;--sl:42" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+  </div>
+
+  <section class="leg leg--left contact" id="contact" aria-labelledby="contact-title">
+    <svg class="road road--run" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V0C20 20 31 22 31 40C31 62 9 60 9 78C9 90 20 88 20 100V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:8;--shift:0.017;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:24;--shift:0.18;--s:22;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:42;--shift:0.273;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:59;--shift:0.045;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:77;--shift:-0.274;--s:16;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:92;--shift:-0.064;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:15;--shift:0.069;--s:20;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:33;--shift:0.259;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:51;--shift:0.214;--s:22;--sl:38" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:69;--shift:-0.214;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:86;--shift:-0.211;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:33.0;--shift:0.258;--s:13;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:68.0;--shift:-0.195;--s:13;--sl:22" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:50.5;--shift:0.218;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:16.0;--shift:0.077;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:84.5;--shift:-0.238;--s:12;--sl:20" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:28.5;--shift:0.229;--s:15;--sl:26" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:24.0;--shift:0.178;--s:17;--sl:29" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:42.0;--shift:0.274;--s:17;--sl:29" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:60.0;--shift:0.016;--s:17;--sl:29" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:77.5;--shift:-0.275;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:8.5;--shift:0.019;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
+      <header class="section-head">
+        <h2 id="contact-title">メールで相談する</h2>
+        <p>ご相談とお見積もりは無料です。通常2営業日以内に<span class="phrase">返信します。</span></p>
+      </header>
+      <div class="scenery scenery--t scenery--camp" style={`--scene:url(${pics.t1})`}></div>
+      <div class="contact__body">
+        <p>目的、使う人、今の困りごとを、わかる範囲でお書き<span class="phrase">ください。</span></p>
+        <div class="contact__actions">
+          <a class="button button--mail" href="mailto:info@michixsa.com">
+            <span class="button__sub">メールを書く</span>
+            <span class="button__main">info@michixsa.com</span>
+          </a>
+          <button class="button button--ghost" type="button" data-copy="info@michixsa.com" hidden>アドレスをコピーする</button>
+          <p class="copy-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="contact__note">やり取りはメールとオンラインで行います。対面での打ち合わせは行って<span class="phrase">いません。</span></p>
+      </div>
     </div>
   </section>
 
-  <section class="contact" id="contact" aria-labelledby="h-contact">
-    <div class="wrap contact-in">
-      <h2 id="h-contact" class="contact-title">まずは、メールで<br class="sp" />ご相談ください。</h2>
-      <p>「まだ何を頼むか決まっていない」段階でも大丈夫です。今の状況をそのままお送りください。通常2営業日以内にお返事します。</p>
-      <a class="btn btn-light btn-lg" href={consultHref}>メールで相談する</a>
-      <p class="contact-mail">宛先：info@michixsa.com</p>
-      <p><a class="contact-sub" href={partnerHref}>制作会社・開発会社さまのご相談はこちら</a></p>
-      <p class="contact-note">相談・見積もり無料｜全国オンライン対応｜対面での打ち合わせは行っていません</p>
-      <p class="photo-credit">最初の画面の写真は、AI で生成した画像です。</p>
+  <footer class="leg leg--left site-footer">
+    <svg class="road road--run" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 -0.1V100.1"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:14;--shift:0;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:44;--shift:0;--s:14;--sl:24" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer" style="--y:74;--shift:0;--s:22;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:29;--shift:0;--s:16;--sl:28" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge" style="--y:61;--shift:0;--s:20;--sl:32" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:29.0;--shift:0.0;--s:21;--sl:36" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:59.0;--shift:0.0;--s:22;--sl:37" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--outer grass--more1" style="--y:86.0;--shift:0.0;--s:20;--sl:34" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:79.5;--shift:0.0;--s:16;--sl:27" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <svg class="grass grass--verge grass--more1" style="--y:45.0;--shift:0.0;--s:18;--sl:31" viewBox="46 40 166 182" aria-hidden="true"><use href="#blade-back"/><use href="#blade-front"/></svg>
+    <div class="leg__body">
+      <SiteFooter />
     </div>
-  </section>
+  </footer>
+
+</div>
 </BaseLayout>
 
-<style>
-  .team-photo { margin: 0; }
-  .team-photo :global(img) { width: 100%; height: auto; border-radius: 20px; }
-</style>
+<script>
+  import "../scripts/road.js";
+</script>
