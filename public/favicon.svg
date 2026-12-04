@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>michixsa</title>
-  <style>.b{fill:#11573F}.f{fill:#3F8F2E}@media (prefers-color-scheme:dark){.b{fill:#3F8F2E}.f{fill:#9BE07A}}</style>
-  <g transform="translate(-46.15 -53.97) scale(1.35)">
+  <style>.p{fill:#F6F8F7}.b{fill:#11573F}.f{fill:#3F8F2E}@media (prefers-color-scheme:dark){.p{fill:#161A1E}.b{fill:#3F8F2E}.f{fill:#9BE07A}}</style>
+  <rect class="p" width="256" height="256" rx="56"/>
+  <g transform="translate(-13.9 -16.1) scale(1.1)">
     <path class="b" d="M56 222H110C124 152 158 92 212 40C146 78 98 142 56 222Z"/>
     <path class="f" d="M146 222H200C172 152 124 94 46 52C102 100 130 162 146 222Z"/>
   </g>
