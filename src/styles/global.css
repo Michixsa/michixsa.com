@@ -19,7 +19,7 @@
   --leaf-front: #3F8F2E;
   --leaf-text: #11573F;   /* 8.0:1 on paper; for the green letters of the name story only */
   --surface: #FFFFFF;     /* cards that sit on the paper */
-  --surface-tint: #EAF0EC;
+  --surface-tint: #ECEFEE;  /* neutral: green is for grass only */
   --badge-bg: #FFF1DE;    /* the 架空のサンプル badge */
   --badge-ink: #7A3B00;
   --badge-line: #F0CFA3;
@@ -56,7 +56,7 @@
   --r-lg: 20px;
   --sample-bg: var(--surface-tint);
   --sample-text: var(--ink);
-  --sample-line: #9DCEC2;
+  --sample-line: var(--hairline);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -70,11 +70,10 @@
     --leaf-front: #9BE07A;
     --leaf-text: #9BE07A;
     --surface: #1F2429;
-    --surface-tint: #1D2A24;
+    --surface-tint: #22272C;
     --badge-bg: #3A2A14;
     --badge-ink: #F6D3A4;
     --badge-line: #6B4C22;
-    --sample-line: #2F5A4C;
   }
 }
 
@@ -364,6 +363,18 @@ a:hover {
   gap: 0.25rem;
 }
 
+/* below 24rem the logo, the button and the menu do not fit on one line;
+   the menu still links to お問い合わせ */
+.site-header__end .button {
+  display: none;
+}
+
+@media (min-width: 24rem) {
+  .site-header__end .button {
+    display: inline-flex;
+  }
+}
+
 /* the menu on narrow screens */
 .mnav summary {
   display: inline-flex;
@@ -386,6 +397,8 @@ a:hover {
   left: 0;
   right: 0;
   display: grid;
+  max-height: calc(100dvh - 4.25rem); /* a short screen can still reach the last link */
+  overflow-y: auto;
   padding: 0.5rem var(--gutter) 1rem;
   background: var(--paper);
   border-bottom: 1px solid var(--hairline);
@@ -822,6 +835,10 @@ a:hover {
   font-size: var(--fs-caption);
   font-weight: 600;
   text-decoration: none;
+}
+
+.sample-card a:focus-visible {
+  outline-offset: -3px;
 }
 
 .sample-main:hover h2,

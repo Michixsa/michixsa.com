@@ -1321,6 +1321,7 @@ main {
 /* one dot per place the row can stop (script in index.astro) */
 .carousel-dots {
   display: flex;
+  flex-wrap: wrap; /* with large text the dots go onto two lines instead of off the screen */
   justify-content: center;
   margin-top: 0.5rem;
 }
@@ -1328,6 +1329,7 @@ main {
 .carousel-dots button {
   display: grid;
   place-items: center;
+  flex: none; /* never below the 48px tap size, even when five dots meet a 320px screen */
   width: 3rem;
   height: 3rem;
   padding: 0;

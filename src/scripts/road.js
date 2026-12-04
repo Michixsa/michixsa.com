@@ -229,9 +229,13 @@
 
   // opening or closing "more" under a place stirs the grass that marks it
   function onToggle(event) {
-    const place = event.target.closest && event.target.closest('.place');
-    if (!place) return;
-    place.querySelectorAll('.grass').forEach((element, i) => {
+    // the panel moved everything below it, so measure the grass again
+    for (const tuft of tufts) {
+      if (tuft.visible) place(tuft, tuft.element.getBoundingClientRect());
+    }
+    const spot = event.target.closest && event.target.closest('.place');
+    if (!spot) return;
+    spot.querySelectorAll('.grass').forEach((element, i) => {
       const tuft = tuftByElement.get(element);
       if (tuft && tuft.visible) push(tuft, (i % 2 ? -1.6 : 1.6) * tuft.gain);
     });
