@@ -1293,30 +1293,65 @@ main {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  padding-bottom: 0.75rem;
+  scrollbar-width: none; /* the dots below show where the row is */
 }
 
-/* part of the next card always shows, so it is clear the row goes on */
+.samples .sample-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* on a phone part of the next card shows, so it is clear the row goes on */
 .samples .sample-carousel > li {
   flex: 0 0 85%;
   scroll-snap-align: start;
 }
 
-.samples__more {
-  margin-top: 1rem;
-}
-
 @media (min-width: 48rem) {
   .samples .sample-carousel > li {
-    flex-basis: 46%;
+    flex-basis: calc((100% - 1.25rem) / 2);
   }
 }
 
 @media (min-width: 64rem) {
   .samples .sample-carousel > li {
-    flex-basis: 31%;
+    flex-basis: calc((100% - 2.5rem) / 3);
   }
+}
+
+/* one dot per place the row can stop (script in index.astro) */
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.carousel-dots button {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.carousel-dots button::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 50%;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.carousel-dots button[aria-current="true"]::before {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.samples__more {
+  margin-top: 0.5rem;
 }
 
 /* --------------------------------------------------------------------------

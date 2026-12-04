@@ -337,7 +337,7 @@ const topQuestions = [
         <h2 id="samples-title">サンプル</h2>
         <p>お店のサイトから業務の画面まで、私たちが作った架空のサンプルです。実在するお店や会社、実際のお客様の案件では<span class="phrase">ありません。</span></p>
       </header>
-      <ul class="sample-grid sample-carousel" role="list" tabindex="0" aria-label="サンプルの一覧。横にスクロールできます">
+      <ul class="sample-grid sample-carousel" id="sample-carousel" role="list" tabindex="0" aria-label="サンプルの一覧。横にスクロールできます">
         <SampleCard
           href="/lp/musubi/"
           moreHref="/works/sample-musubi/"
@@ -393,6 +393,7 @@ const topQuestions = [
           note="画像はAI生成"
         />
       </ul>
+      <div class="carousel-dots" hidden></div>
       <p class="samples__more"><a class="text-link" href="/works/">サンプルの一覧へ</a></p>
     </div>
   </section>
@@ -866,4 +867,52 @@ const topQuestions = [
 
 <script>
   import "../scripts/road.js";
+</script>
+<script>
+  // One dot per place the row can stop. How many cards fit on screen
+  // changes with its width, so the stops are measured rather than counted.
+  const track = document.querySelector<HTMLElement>('#sample-carousel');
+  const dots = track?.parentElement?.querySelector<HTMLElement>('.carousel-dots');
+
+  if (track && dots) {
+    const stops = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const left = track.getBoundingClientRect().left - track.scrollLeft;
+      const found: number[] = [];
+      for (const card of track.children) {
+        // A card near the end cannot scroll to the left edge; it stops at the end.
+        const stop = Math.min(card.getBoundingClientRect().left - left, max);
+        if (found.every((other) => Math.abs(other - stop) > 2)) found.push(stop);
+      }
+      return found;
+    };
+
+    const render = () => {
+      const positions = stops();
+      dots.hidden = positions.length < 2;
+      if (dots.childElementCount !== positions.length) {
+        dots.replaceChildren(
+          ...positions.map((_, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.setAttribute('aria-label', `${index + 1}番目の位置へ移動`);
+            button.addEventListener('click', () =>
+              track.scrollTo({ left: stops()[index], behavior: 'smooth' }),
+            );
+            return button;
+          }),
+        );
+      }
+      // The active dot is the stop closest to where the row is now.
+      const distances = positions.map((stop) => Math.abs(stop - track.scrollLeft));
+      const active = distances.indexOf(Math.min(...distances));
+      [...dots.children].forEach((dot, index) =>
+        dot.setAttribute('aria-current', String(index === active)),
+      );
+    };
+
+    track.addEventListener('scroll', render, { passive: true });
+    window.addEventListener('resize', render);
+    render();
+  }
 </script>
