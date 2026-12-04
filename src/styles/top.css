@@ -1096,6 +1096,9 @@ main {
     display: grid;
     grid-template-columns: var(--cols);
     column-gap: var(--col-gap);
+    /* every row is at least two lines of text tall, so the milestones on the
+       road stand at an even distance even when a step needs only one line */
+    min-height: calc(2 * 1.85em + 2rem);
     padding-block: 1rem;
     border-top: 1px solid var(--hairline);
   }
