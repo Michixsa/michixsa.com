@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { incidentNote, priceGroups, priceIntro, terms } from '../data/offer';
+import { priceGroups, priceIntro, terms } from '../data/offer';
 import { mailHref } from '../data/site';
 
 const consultHref = mailHref('ご相談', '作りたいもの：\n希望の時期：\n');
@@ -36,8 +36,7 @@ const consultHref = mailHref('ご相談', '作りたいもの：\n希望の時�
           ))
         }
       </div>
-      <p class="notice" style="margin-top:24px">{incidentNote}</p>
-      <p style="margin-top:16px">ドメイン・サーバーの実費は、お客様のご負担です。契約の名義は、原則としてお客様です。</p>
+      <p style="margin-top:24px">ドメイン・サーバーの実費は、お客様のご負担です。契約の名義は、原則としてお客様です。</p>
     </div>
   </section>
   <section class="page-section" id="terms" aria-labelledby="h-terms">

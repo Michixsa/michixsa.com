@@ -3,9 +3,9 @@ import type { CollectionEntry } from 'astro:content';
 /** Site-wide strings for the michixsa team site. */
 export const site = {
   name: 'michixsa',
-  title: 'michixsa｜途中からでも、はじめからでも。Web制作・システム開発・サーバー運用',
+  title: 'michixsa｜途中からでも、はじめからでも。Web制作・システム開発・サーバー構築',
   description:
-    'michixsaは、ホームページの制作、業務システム・管理画面の開発と改修、サーバー・クラウドの構築と移転、公開後の保守・運用までをお受けする少人数のチームです。全国オンライン対応。',
+    'michixsaは、ホームページの制作、業務システム・管理画面の開発と改修、サーバー・クラウドの構築と移転までをお受けする少人数のチームです。全国オンライン対応。',
   url: 'https://michixsa.com',
   email: 'info@michixsa.com',
 } as const;

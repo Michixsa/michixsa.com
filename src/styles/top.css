@@ -570,98 +570,6 @@ main {
 }
 
 /* --------------------------------------------------------------------------
-   Pricing
-   -------------------------------------------------------------------------- */
-
-.price-table {
-  width: 100%;
-  border-collapse: collapse;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.price-table th,
-.price-table td {
-  padding: 0;
-  font-weight: 400;
-  text-align: left;
-  vertical-align: top;
-}
-
-.price-table tbody th {
-  font-size: var(--fs-body-lg);
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: 0.02em;
-  font-feature-settings: "palt";
-}
-
-.price-table td.price-table__price {
-  font-size: var(--fs-title);
-  font-weight: 800;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-
-/* what is included reads as running text: a／b／c. A line breaks only between
-   the phrases of an item, and the stroke stays with the item before it. */
-.price-table ul,
-.price-table li {
-  display: inline;
-}
-
-.price-table li:not(:last-child) .phrase:last-child::after {
-  content: "／";
-}
-
-/* Until there is room for a real table, each plan is a small block:
-   name and price on one line, the details under them. */
-@media (max-width: 71.99rem) {
-  .price-table,
-  .price-table tbody,
-  .price-table th,
-  .price-table td {
-    display: block;
-  }
-
-  .price-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .price-table tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1rem;
-    align-items: baseline;
-    padding-block: 1rem;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .price-table td.price-table__cond,
-  .price-table td.price-table__incl {
-    grid-column: 1 / -1;
-    font-size: var(--fs-caption);
-    line-height: 1.7;
-  }
-
-  .price-table td.price-table__cond {
-    margin-top: 0.25rem;
-  }
-
-  .price-table td.price-table__incl {
-    color: var(--ink-soft);
-  }
-
-  .price-table td.price-table__incl::before {
-    content: attr(data-label) "：";
-  }
-}
-
-/* --------------------------------------------------------------------------
    Process: the step numbers are milestones drawn on the road itself
    -------------------------------------------------------------------------- */
 
@@ -859,31 +767,6 @@ main {
 
   .leg--detour {
     padding-block: 6rem;
-  }
-
-  /* pricing: plan and price on the left, the details beside them */
-  .price-table tbody tr {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: 2rem;
-  }
-
-  .price-table tbody th,
-  .price-table td.price-table__price {
-    grid-column: 1;
-  }
-
-  .price-table td.price-table__cond,
-  .price-table td.price-table__incl {
-    grid-column: 2;
-  }
-
-  .price-table td.price-table__cond {
-    grid-row: 1;
-    margin-top: 0.25rem;
-  }
-
-  .price-table td.price-table__incl {
-    grid-row: 2;
   }
 }
 
@@ -1135,48 +1018,6 @@ main {
   }
 }
 
-@media (min-width: 72rem) {
-  .price-table th,
-  .price-table td {
-    padding: 1rem 1.5rem 1rem 0;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .price-table thead th {
-    padding-block: 0.75rem;
-    border-top: 0;
-    color: var(--ink-soft);
-    font-size: var(--fs-caption);
-    font-weight: 700;
-  }
-
-  .price-table th:last-child,
-  .price-table td:last-child {
-    padding-right: 0;
-  }
-
-  /* in the real table the included items stand one under another again */
-  .price-table li {
-    display: block;
-  }
-
-  .price-table li:not(:last-child) .phrase:last-child::after {
-    content: none;
-  }
-
-  .price-table th:nth-child(1) {
-    width: 24%;
-  }
-
-  .price-table th:nth-child(2) {
-    width: 16%;
-  }
-
-  .price-table th:nth-child(3) {
-    width: 26%;
-  }
-}
-
 /* --------------------------------------------------------------------------
    Sky over the hero
    Full width, fading back to the page colour under the road. At night it is a
@@ -1352,7 +1193,8 @@ main {
   border-color: var(--ink);
 }
 
-.samples__more {
+.samples__more,
+.services__more {
   margin-top: 0.5rem;
 }
 
